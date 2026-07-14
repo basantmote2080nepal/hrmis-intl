@@ -1,0 +1,63 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(task *)",
+      "Bash(pnpm *)",
+      "Bash(uv run *)",
+      "Bash(uv sync*)",
+      "Bash(docker compose *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(npx expo-doctor*)",
+      "Bash(pnpm --filter web typecheck)",
+      "Bash(pnpm --filter web lint)",
+      "Bash(pnpm --filter web test)",
+      "Bash(git add *)",
+      "Bash(pnpm --filter web build)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(**/.env)",
+      "Bash(git push --force*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/claude-hooks/post-edit-check.mjs",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/claude-hooks/session-memory.mjs --load",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/claude-hooks/session-memory.mjs --save",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

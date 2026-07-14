@@ -1,0 +1,71 @@
+name: Deploy (Render)
+
+# Default deploy tier. Fires after CI succeeds on main, or manually.
+# Required repo secrets (all optional — steps self-skip when absent):
+#   DATABASE_URL              production DB (for the migration release step)
+#   RENDER_DEPLOY_HOOK_API    Render deploy hook URL for the api service
+#   RENDER_DEPLOY_HOOK_WORKER Render deploy hook URL for the worker service
+#   RENDER_DEPLOY_HOOK_WEB    Render deploy hook URL for the web static site
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Log every step without migrating or deploying
+        type: boolean
+        default: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: Run database migrations (release step)
+        working-directory: apps/api
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "DRY RUN — would run: alembic upgrade head"
+          elif [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret not set — skipping migrations"
+          else
+            uv sync --frozen
+            uv run alembic upgrade head
+          fi
+
+      - name: Trigger Render deploys
+        env:
+          HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+          HOOK_WORKER: ${{ secrets.RENDER_DEPLOY_HOOK_WORKER }}
+          HOOK_WEB: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          trigger() {
+            local name="$1" url="$2"
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "DRY RUN — would trigger $name"
+            elif [ -z "$url" ]; then
+              echo "$name deploy hook not set — skipping"
+            else
+              curl -fsS -X POST "$url" && echo "$name deploy triggered"
+            fi
+          }
+          trigger api "$HOOK_API"
+          trigger worker "$HOOK_WORKER"
+          trigger web "$HOOK_WEB"

@@ -1,0 +1,154 @@
+# go-task — root orchestrator for the polyglot monorepo.
+# Install: winget install Task.Task   (https://taskfile.dev)
+version: "3"
+
+vars:
+  API_DIR: apps/api
+
+tasks:
+  setup:
+    desc: One-shot bootstrap — Python deps, JS deps, .env
+    cmds:
+      - uv sync --project {{.API_DIR}}
+      - pnpm install
+      - cmd: '{{if eq OS "windows"}}powershell -Command "if (-not (Test-Path .env)) { Copy-Item .env.example .env }"{{else}}test -f .env || cp .env.example .env{{end}}'
+      - docker compose pull postgres redis minio qdrant
+
+  dev:
+    desc: Start Postgres + Redis + MinIO + Qdrant (app processes run natively — see dev:api etc.)
+    cmds:
+      - docker compose up -d postgres redis minio qdrant
+      - docker compose ps
+
+  dev:full:
+    desc: Full containerized stack (api + worker + beat too)
+    cmds:
+      - docker compose --profile full up -d
+
+  dev:api:
+    desc: "Run FastAPI with reload (default :8000; override: task dev:api API_PORT=8010)"
+    dir: "{{.API_DIR}}"
+    cmds:
+      # 0.0.0.0 so phones on the LAN (Expo Go) can reach the API
+      - uv run uvicorn app.main:app --reload --host 0.0.0.0 --port {{.API_PORT | default "8000"}}
+
+  dev:worker:
+    desc: Run Celery worker (solo pool — required on Windows)
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run celery -A app.tasks.celery_app worker -l info --pool=solo
+
+  dev:beat:
+    desc: Run Celery beat scheduler
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run celery -A app.tasks.celery_app beat -l info
+
+  dev:web:
+    desc: Run Vite dev server on :5173
+    cmds:
+      - pnpm --filter web dev
+
+  dev:mobile:
+    desc: Run Expo dev server (scan QR with Expo Go)
+    cmds:
+      - pnpm --filter mobile start
+
+  # ── Quality gates ──────────────────────────────────────────────
+
+  lint:
+    desc: Lint everything
+    cmds:
+      - task: api:lint
+      - pnpm -r --if-present lint
+
+  typecheck:
+    desc: Typecheck everything
+    cmds:
+      - task: api:typecheck
+      - pnpm -r --if-present typecheck
+
+  test:
+    desc: Test everything (API needs Postgres+Redis up — run `task dev` first)
+    cmds:
+      - task: api:test
+      - pnpm -r --if-present test
+
+  check:
+    desc: Full gate — lint + typecheck + test + contract drift
+    cmds:
+      - task: lint
+      - task: typecheck
+      - task: test
+      - task: contracts:check
+
+  # ── API ────────────────────────────────────────────────────────
+
+  api:lint:
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run ruff check .
+      - uv run ruff format --check .
+
+  api:typecheck:
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run mypy app
+
+  api:test:
+    desc: pytest with coverage gate (needs Postgres+Redis — `task dev`)
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run pytest
+
+  migrate:
+    desc: Apply migrations to the local database
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run alembic upgrade head
+
+  makemigration:
+    desc: 'Autogenerate a migration: task makemigration -- "add projects table"'
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run alembic revision --autogenerate -m "{{.CLI_ARGS}}"
+
+  # ── Seeds (optional demo content) ──────────────────────────────
+
+  seed:demo:
+    desc: Seed a few sample documents (feeds the AI corpus)
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run python scripts/seed_demo.py
+
+  seed:sample-db:
+    desc: Build a bundled SQLite sample DB + register it as an Ask-database source
+    dir: "{{.API_DIR}}"
+    cmds:
+      - uv run python scripts/seed_sample_db.py
+
+  # ── Contracts ──────────────────────────────────────────────────
+
+  contracts:
+    desc: Regenerate packages/contracts from the API's OpenAPI schema
+    cmds:
+      - uv run --project {{.API_DIR}} python {{.API_DIR}}/scripts/export_openapi.py
+      - pnpm --filter @app/contracts generate
+
+  contracts:check:
+    desc: Fail if committed contracts drift from the API schema
+    cmds:
+      - task: contracts
+      - cmd: git diff --exit-code -- packages/contracts || (echo "CONTRACT DRIFT — run 'task contracts' and commit the result" && exit 1)
+
+  # ── E2E ────────────────────────────────────────────────────────
+
+  e2e:web:
+    desc: Playwright suite (needs Postgres+Redis + API reachable)
+    cmds:
+      - pnpm --filter web test:e2e
+
+  e2e:mobile:
+    desc: Maestro flows (needs emulator/device with the app running)
+    cmds:
+      - maestro test apps/mobile/.maestro/

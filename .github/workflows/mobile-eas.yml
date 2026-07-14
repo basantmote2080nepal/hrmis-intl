@@ -1,0 +1,49 @@
+name: Mobile (EAS)
+
+# Tag mobile-v1.2.3 → EAS cloud build for both stores.
+# Store submission is gated behind the "app-stores" environment (add a
+# required reviewer in repo settings to make it a manual approval).
+# Required secret: EXPO_TOKEN (expo.dev access token).
+
+on:
+  push:
+    tags: ['mobile-v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: pnpm install --frozen-lockfile
+      - name: EAS build (iOS + Android)
+        working-directory: apps/mobile
+        run: eas build --platform all --profile production --non-interactive --no-wait
+
+  submit:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: app-stores
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: pnpm install --frozen-lockfile
+      - name: Submit latest builds to the stores
+        working-directory: apps/mobile
+        run: eas submit --platform all --latest --non-interactive

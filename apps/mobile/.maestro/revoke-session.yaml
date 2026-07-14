@@ -1,0 +1,15 @@
+# Maestro flow: sessions list + logout. Assumes login-flow ran first
+# (same launch session) or the app has a live session.
+appId: com.example.appstarter
+---
+- launchApp
+- assertVisible:
+    id: me-email
+- tapOn: 'Active sessions'
+- assertVisible:
+    id: session-row
+- back
+- tapOn:
+    id: logout
+- assertVisible:
+    id: login-submit

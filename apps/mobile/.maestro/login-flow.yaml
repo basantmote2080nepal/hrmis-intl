@@ -1,0 +1,28 @@
+# Maestro flow: register + login happy path.
+# Prereqs: API reachable from the device/emulator (EXPO_PUBLIC_API_URL),
+# app running (npx expo start / dev build). Run: task e2e:mobile
+appId: com.example.appstarter
+env:
+  EMAIL: maestro-${TIMESTAMP}@example.com
+  PASSWORD: maestro-pass-123
+---
+- launchApp
+- tapOn: 'No account? Register'
+- tapOn:
+    id: register-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: register-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: register-submit
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: login-submit
+- assertVisible:
+    id: me-email

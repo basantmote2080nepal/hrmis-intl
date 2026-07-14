@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "app-starter",
+    "slug": "app-starter",
+    "version": "0.1.0",
+    "scheme": "appstarter",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.example.appstarter",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Unlock the app quickly after inactivity."
+      }
+    },
+    "android": {
+      "package": "com.example.appstarter"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock the app quickly after inactivity."
+        }
+      ],
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

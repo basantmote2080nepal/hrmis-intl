@@ -1,0 +1,58 @@
+# Node
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# AI local data — FlashRank ONNX model cache + scratch (see FLASHRANK_CACHE_DIR)
+apps/api/var/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Expo / mobile
+.expo/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+apps/mobile/android/
+apps/mobile/ios/
+
+# Playwright / e2e artifacts
+playwright-report/
+test-results/
+.maestro/logs/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Claude session memory (machine-local)
+.claude/memory/
+
+# Celery beat runtime state
+apps/api/celerybeat-schedule*

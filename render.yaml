@@ -1,0 +1,107 @@
+# Render Blueprint — DEFAULT deploy tier (cheap, git-push).
+# Dashboard → New → Blueprint → select this repo. After first deploy, set the
+# secret env vars marked sync:false and wire the GitHub deploy-hook secrets
+# (see .github/workflows/deploy.yml).
+
+services:
+  - type: web
+    name: api
+    runtime: docker
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /healthz
+    preDeployCommand: alembic upgrade head
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: WEB_CONCURRENCY # uvicorn worker count — match the plan's CPU allotment
+        value: '2'
+      - key: DATABASE_URL
+        fromDatabase:
+          name: app-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: app-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: TRUST_PROXY
+        value: 'true'
+      - key: CORS_ORIGINS
+        sync: false # set to the web static-site URL after first deploy
+      - key: WEB_BASE_URL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+
+  - type: worker
+    name: worker
+    runtime: docker
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    dockerCommand: celery -A app.tasks.celery_app worker -l info
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: app-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: app-redis
+          property: connectionString
+      - key: JWT_SECRET
+        sync: false # copy from the api service so tokens verify everywhere
+
+  - type: web
+    name: web
+    runtime: static
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter web build
+    staticPublishPath: apps/web/dist
+    routes:
+      - type: rewrite # SPA fallback
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains
+      # connect-src * because the API origin differs per deploy — tighten to the
+      # api service URL once known. style 'unsafe-inline' needed by React style props.
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src *; frame-ancestors 'none'; base-uri 'self'"
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: api
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: keyvalue
+    name: app-redis
+    plan: free
+    ipAllowList: [] # internal connections only
+
+databases:
+  - name: app-db
+    plan: basic-256mb
+    postgresMajorVersion: '16'

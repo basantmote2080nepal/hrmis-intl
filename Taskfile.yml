@@ -121,11 +121,11 @@ tasks:
     cmds:
       - uv run python scripts/seed_demo.py
 
-  seed:sample-db:
-    desc: Build a bundled SQLite sample DB + register it as an Ask-database source
+  seed:hrmis:
+    desc: Seed a demo tenant (users, company, 2 legal entities, 30 employees)
     dir: "{{.API_DIR}}"
     cmds:
-      - uv run python scripts/seed_sample_db.py
+      - uv run python scripts/seed_hrmis_demo.py
 
   # ── Contracts ──────────────────────────────────────────────────
 

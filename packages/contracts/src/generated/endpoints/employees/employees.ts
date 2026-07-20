@@ -35,7 +35,8 @@ import type {
   EmployeeRead,
   EmployeeUpdate,
   EmployeesListParams,
-  HTTPValidationError
+  HTTPValidationError,
+  LeaveBalanceRead
 } from '../../models';
 
 import { customInstance } from '../../../mutator/custom-instance';
@@ -592,6 +593,99 @@ export function useEmployeesBenefit<TData = Awaited<ReturnType<typeof employeesB
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getEmployeesBenefitQueryOptions(employeeId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Per-type annual leave entitlement / used / remaining for this employee.
+ * @summary Employees Leave Balance
+ */
+export const employeesLeaveBalance = (
+    employeeId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<LeaveBalanceRead>(
+      {url: `/api/v1/employees/${employeeId}/leave-balance`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getEmployeesLeaveBalanceQueryKey = (employeeId: string,) => {
+    return [
+    `/api/v1/employees/${employeeId}/leave-balance`
+    ] as const;
+    }
+
+
+export const getEmployeesLeaveBalanceQueryOptions = <TData = Awaited<ReturnType<typeof employeesLeaveBalance>>, TError = ErrorType<HTTPValidationError>>(employeeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof employeesLeaveBalance>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEmployeesLeaveBalanceQueryKey(employeeId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof employeesLeaveBalance>>> = ({ signal }) => employeesLeaveBalance(employeeId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: employeeId !== null && employeeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof employeesLeaveBalance>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type EmployeesLeaveBalanceQueryResult = NonNullable<Awaited<ReturnType<typeof employeesLeaveBalance>>>
+export type EmployeesLeaveBalanceQueryError = ErrorType<HTTPValidationError>
+
+
+export function useEmployeesLeaveBalance<TData = Awaited<ReturnType<typeof employeesLeaveBalance>>, TError = ErrorType<HTTPValidationError>>(
+ employeeId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof employeesLeaveBalance>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof employeesLeaveBalance>>,
+          TError,
+          Awaited<ReturnType<typeof employeesLeaveBalance>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useEmployeesLeaveBalance<TData = Awaited<ReturnType<typeof employeesLeaveBalance>>, TError = ErrorType<HTTPValidationError>>(
+ employeeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof employeesLeaveBalance>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof employeesLeaveBalance>>,
+          TError,
+          Awaited<ReturnType<typeof employeesLeaveBalance>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useEmployeesLeaveBalance<TData = Awaited<ReturnType<typeof employeesLeaveBalance>>, TError = ErrorType<HTTPValidationError>>(
+ employeeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof employeesLeaveBalance>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Employees Leave Balance
+ */
+
+export function useEmployeesLeaveBalance<TData = Awaited<ReturnType<typeof employeesLeaveBalance>>, TError = ErrorType<HTTPValidationError>>(
+ employeeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof employeesLeaveBalance>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getEmployeesLeaveBalanceQueryOptions(employeeId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

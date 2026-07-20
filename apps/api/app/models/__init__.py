@@ -11,6 +11,8 @@ from app.models.data_source import DataSource
 from app.models.document import Document
 from app.models.employee import ContractType, Employee, EmployeeStatus
 from app.models.employee_document import DocumentType, EmployeeDocument
+from app.models.leave_request import LeaveRequest, LeaveStatus
+from app.models.leave_type import LeaveType
 from app.models.legal_entity import Jurisdiction, LegalEntity
 from app.models.notification import Notification
 from app.models.notification_dispatch import NotificationDispatch
@@ -35,6 +37,9 @@ __all__ = [
     "EmployeeDocument",
     "EmployeeStatus",
     "Jurisdiction",
+    "LeaveRequest",
+    "LeaveStatus",
+    "LeaveType",
     "LegalEntity",
     "Notification",
     "NotificationDispatch",

@@ -104,6 +104,47 @@ async def create_employee(
     return result
 
 
+async def create_leave_type(
+    client: AsyncClient,
+    auth: dict[str, str],
+    *,
+    name: str = "Annual Leave",
+    days_per_year: int = 30,
+    is_paid: bool = True,
+) -> dict[str, Any]:
+    resp = await client.post(
+        "/api/v1/leave/types",
+        headers=auth,
+        json={"name": name, "days_per_year": days_per_year, "is_paid": is_paid},
+    )
+    assert resp.status_code == 201, resp.text
+    result: dict[str, Any] = resp.json()
+    return result
+
+
+async def create_leave_request(
+    client: AsyncClient,
+    auth: dict[str, str],
+    employee_id: str,
+    leave_type_id: str,
+    *,
+    start_date: str,
+    end_date: str,
+    reason: str = "",
+) -> Any:
+    return await client.post(
+        "/api/v1/leave/requests",
+        headers=auth,
+        json={
+            "employee_id": employee_id,
+            "leave_type_id": leave_type_id,
+            "start_date": start_date,
+            "end_date": end_date,
+            "reason": reason,
+        },
+    )
+
+
 async def create_employee_document(
     client: AsyncClient, auth: dict[str, str], employee_id: str, **overrides: Any
 ) -> dict[str, Any]:

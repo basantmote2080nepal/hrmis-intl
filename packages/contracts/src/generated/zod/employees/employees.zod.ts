@@ -246,3 +246,24 @@ export const EmployeesBenefitResponse = zod.object({
   "title": zod.string()
 })
 
+/**
+ * Per-type annual leave entitlement / used / remaining for this employee.
+ * @summary Employees Leave Balance
+ */
+export const EmployeesLeaveBalanceParams = zod.object({
+  "employee_id": zod.string().uuid()
+})
+
+export const EmployeesLeaveBalanceResponse = zod.object({
+  "lines": zod.array(zod.object({
+  "entitlement": zod.number(),
+  "is_paid": zod.boolean(),
+  "leave_type_id": zod.string().uuid(),
+  "leave_type_name": zod.string(),
+  "remaining": zod.number(),
+  "uncapped": zod.boolean(),
+  "used": zod.number()
+})),
+  "year": zod.number()
+})
+

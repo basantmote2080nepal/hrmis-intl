@@ -21,6 +21,7 @@ from app.services.dashboard import DashboardService
 from app.services.document import DocumentService
 from app.services.employee import EmployeeService
 from app.services.employee_document import EmployeeDocumentService
+from app.services.leave import LeaveService
 from app.services.legal_entity import LegalEntityService
 from app.services.notification import NotificationService
 from app.tenancy import arm_tenant
@@ -97,6 +98,7 @@ DataSourcesManageDep = Annotated[
     CurrentIdentity, Depends(require_permission(Permission.DATA_SOURCES_MANAGE))
 ]
 AiAdminDep = Annotated[CurrentIdentity, Depends(require_permission(Permission.AI_ADMIN))]
+LeaveApproveDep = Annotated[CurrentIdentity, Depends(require_permission(Permission.LEAVE_APPROVE))]
 CompaniesManageDep = Annotated[
     CurrentIdentity, Depends(require_permission(Permission.COMPANIES_MANAGE))
 ]
@@ -171,6 +173,13 @@ def get_notification_service(db: TenantDbDep) -> NotificationService:
 
 
 NotificationServiceDep = Annotated[NotificationService, Depends(get_notification_service)]
+
+
+def get_leave_service(db: TenantDbDep) -> LeaveService:
+    return LeaveService(db)
+
+
+LeaveServiceDep = Annotated[LeaveService, Depends(get_leave_service)]
 
 
 def client_meta(request: Request) -> tuple[str, str]:

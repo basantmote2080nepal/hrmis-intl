@@ -26,6 +26,7 @@ from app.routers import (
     employee_documents,
     employees,
     health,
+    leave,
     legal_entities,
     notifications,
     users,
@@ -86,6 +87,7 @@ def create_app() -> FastAPI:
     app.include_router(legal_entities.router, prefix="/api/v1")
     app.include_router(employees.router, prefix="/api/v1")
     app.include_router(employee_documents.router, prefix="/api/v1")
+    app.include_router(leave.router, prefix="/api/v1")
     app.include_router(notifications.router, prefix="/api/v1")
     app.include_router(ai.router, prefix="/api/v1")
     app.include_router(admin_data_sources.router, prefix="/api/v1")

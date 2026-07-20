@@ -13,6 +13,7 @@ from app.repositories.document import DocumentRepository
 from app.schemas.document import DocumentRead, DocumentUpdate
 from app.services.text_extraction import UnsupportedDocumentError, extract_text
 from app.storage import get_storage_backend
+from app.tenancy import current_tenant_id
 
 logger = get_logger(__name__)
 
@@ -50,6 +51,7 @@ class DocumentService:
 
         doc = Document(
             id=document_id,
+            tenant_id=current_tenant_id(self._db),
             title=title,
             description=description,
             tags=_tags_to_csv(tags),

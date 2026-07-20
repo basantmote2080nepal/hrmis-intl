@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -8,39 +9,24 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.errors import ForbiddenError, UnauthorizedError
-from app.models.user import User, UserRole
+from app.models.user import User
+from app.permissions import Permission, has_permission
 from app.redis import get_redis
 from app.repositories.user import UserRepository
 from app.services import security
 from app.services.ai import AiService
 from app.services.auth import AuthService
+from app.services.company import CompanyService
+from app.services.dashboard import DashboardService
 from app.services.document import DocumentService
+from app.services.employee import EmployeeService
+from app.services.legal_entity import LegalEntityService
+from app.tenancy import arm_tenant
 
 _bearer = HTTPBearer(auto_error=False)
 
 DbSession = Annotated[AsyncSession, Depends(get_session)]
 RedisDep = Annotated[Redis, Depends(get_redis)]
-
-
-def get_auth_service(db: DbSession, redis: RedisDep) -> AuthService:
-    return AuthService(db, redis)
-
-
-AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
-
-
-def get_document_service(db: DbSession) -> DocumentService:
-    return DocumentService(db)
-
-
-DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]
-
-
-def get_ai_service(db: DbSession) -> AiService:
-    return AiService(db)
-
-
-AiServiceDep = Annotated[AiService, Depends(get_ai_service)]
 
 
 class CurrentIdentity:
@@ -67,23 +53,106 @@ async def get_current_identity(
 CurrentIdentityDep = Annotated[CurrentIdentity, Depends(get_current_identity)]
 
 
-async def require_admin(identity: CurrentIdentityDep) -> CurrentIdentity:
-    if identity.user.role != UserRole.ADMIN:
-        raise ForbiddenError("Admin access required")
-    return identity
+async def get_tenant_db(identity: CurrentIdentityDep, db: DbSession) -> AsyncSession:
+    """The request session, bound to the caller's tenant so RLS applies.
+
+    Arms the transaction-local `app.tenant_id` GUC on the SAME session the
+    identity lookup already opened (FastAPI caches `get_session` per request), and
+    stamps `session.info` so post-commit transactions re-arm it. Platform users
+    with no tenant get 403 — they cannot touch tenant-scoped data. See ADR-0002.
+    """
+    if identity.user.tenant_id is None:
+        raise ForbiddenError("No tenant context for this account")
+    await arm_tenant(db, identity.user.tenant_id)
+    return db
 
 
-AdminIdentityDep = Annotated[CurrentIdentity, Depends(require_admin)]
+TenantDbDep = Annotated[AsyncSession, Depends(get_tenant_db)]
 
 
-async def require_editor(identity: CurrentIdentityDep) -> CurrentIdentity:
-    """Editors and admins may publish/manage content; staff are read-only."""
-    if identity.user.role not in (UserRole.ADMIN, UserRole.EDITOR):
-        raise ForbiddenError("Editor access required")
-    return identity
+def require_permission(
+    permission: Permission,
+) -> Callable[[CurrentIdentity], Awaitable[CurrentIdentity]]:
+    """Dependency factory: 403 unless the caller's role holds `permission`.
+
+    Authorize on the LOCAL role's permission (see `app/permissions.py`), never on
+    a directory group. Prefer the pre-built alias Deps below in routers.
+    """
+
+    async def _dep(identity: CurrentIdentityDep) -> CurrentIdentity:
+        if not has_permission(identity.user.role, permission):
+            raise ForbiddenError(f"Requires permission: {permission.value}")
+        return identity
+
+    return _dep
 
 
-EditorIdentityDep = Annotated[CurrentIdentity, Depends(require_editor)]
+UsersManageDep = Annotated[CurrentIdentity, Depends(require_permission(Permission.USERS_MANAGE))]
+DocumentsManageDep = Annotated[
+    CurrentIdentity, Depends(require_permission(Permission.DOCUMENTS_MANAGE))
+]
+DataSourcesManageDep = Annotated[
+    CurrentIdentity, Depends(require_permission(Permission.DATA_SOURCES_MANAGE))
+]
+AiAdminDep = Annotated[CurrentIdentity, Depends(require_permission(Permission.AI_ADMIN))]
+CompaniesManageDep = Annotated[
+    CurrentIdentity, Depends(require_permission(Permission.COMPANIES_MANAGE))
+]
+EmployeesReadDep = Annotated[
+    CurrentIdentity, Depends(require_permission(Permission.EMPLOYEES_READ))
+]
+EmployeesWriteDep = Annotated[
+    CurrentIdentity, Depends(require_permission(Permission.EMPLOYEES_WRITE))
+]
+
+
+def get_auth_service(db: DbSession, redis: RedisDep) -> AuthService:
+    return AuthService(db, redis)
+
+
+AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+
+
+def get_document_service(db: TenantDbDep) -> DocumentService:
+    return DocumentService(db)
+
+
+DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]
+
+
+def get_ai_service(db: TenantDbDep) -> AiService:
+    return AiService(db)
+
+
+AiServiceDep = Annotated[AiService, Depends(get_ai_service)]
+
+
+def get_company_service(db: TenantDbDep) -> CompanyService:
+    return CompanyService(db)
+
+
+CompanyServiceDep = Annotated[CompanyService, Depends(get_company_service)]
+
+
+def get_legal_entity_service(db: TenantDbDep) -> LegalEntityService:
+    return LegalEntityService(db)
+
+
+LegalEntityServiceDep = Annotated[LegalEntityService, Depends(get_legal_entity_service)]
+
+
+def get_employee_service(db: TenantDbDep) -> EmployeeService:
+    return EmployeeService(db)
+
+
+EmployeeServiceDep = Annotated[EmployeeService, Depends(get_employee_service)]
+
+
+def get_dashboard_service(db: TenantDbDep) -> DashboardService:
+    return DashboardService(db)
+
+
+DashboardServiceDep = Annotated[DashboardService, Depends(get_dashboard_service)]
 
 
 def client_meta(request: Request) -> tuple[str, str]:

@@ -4,10 +4,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, Index, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, SoftDeleteMixin, TimestampMixin, uuid_pk
+from app.models.base import Base, SoftDeleteMixin, TenantMixin, TimestampMixin, uuid_pk
 
 
-class Document(Base, TimestampMixin, SoftDeleteMixin):
+class Document(Base, TimestampMixin, SoftDeleteMixin, TenantMixin):
     """A published piece of content backed by a file in object storage.
 
     The example content domain — copy its shape for any file-backed CRUD domain.
@@ -23,6 +23,7 @@ class Document(Base, TimestampMixin, SoftDeleteMixin):
         # index pattern for every soft-deleted, cursor-paginated domain.
         Index(
             "ix_documents_active_page",
+            "tenant_id",
             "created_at",
             "id",
             postgresql_where=text("deleted_at IS NULL"),

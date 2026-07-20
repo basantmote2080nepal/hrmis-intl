@@ -26,6 +26,7 @@ async def test_me_response_never_leaks_password_hash(
         "full_name",
         "role",
         "employee_id",
+        "tenant_id",
     }
 
 
@@ -41,7 +42,7 @@ async def test_update_me_changes_name_but_not_role(
     )
     assert resp.status_code == 200
     assert resp.json()["full_name"] == "Rita Shrestha"
-    assert resp.json()["role"] == "staff"  # ignored extra field, no escalation
+    assert resp.json()["role"] == "employee"  # ignored extra field, no escalation
 
     me = await client.get("/api/v1/users/me", headers=auth)
     assert me.json()["full_name"] == "Rita Shrestha"

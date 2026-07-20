@@ -4,10 +4,10 @@ from datetime import datetime
 from sqlalchemy import JSON, Boolean, DateTime, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, SoftDeleteMixin, TimestampMixin, uuid_pk
+from app.models.base import Base, SoftDeleteMixin, TenantMixin, TimestampMixin, uuid_pk
 
 
-class DataSource(Base, TimestampMixin, SoftDeleteMixin):
+class DataSource(Base, TimestampMixin, SoftDeleteMixin, TenantMixin):
     """An external database the Ask-database assistant may query (ADR 0007).
 
     Connected with a READ-ONLY account supplied by the owning system; the
@@ -23,14 +23,23 @@ class DataSource(Base, TimestampMixin, SoftDeleteMixin):
     __table_args__ = (
         Index(
             "ix_data_sources_active_page",
+            "tenant_id",
             "created_at",
             "id",
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+        # Name is unique WITHIN a tenant (not globally) — RLS scopes it per tenant.
+        Index(
+            "uq_data_sources_tenant_name",
+            "tenant_id",
+            "name",
+            unique=True,
             postgresql_where=text("deleted_at IS NULL"),
         ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
-    name: Mapped[str] = mapped_column(String(120), unique=True)
+    name: Mapped[str] = mapped_column(String(120))
     # postgres | mysql | mariadb | oracle | mssql | sqlite (sqlite: tests/demos)
     dialect: Mapped[str] = mapped_column(String(20))
     host: Mapped[str] = mapped_column(String(255), default="")

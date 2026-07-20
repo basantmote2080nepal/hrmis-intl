@@ -9,11 +9,18 @@ class Settings(BaseSettings):
         env_file=("../../.env", ".env"), env_file_encoding="utf-8", extra="ignore"
     )
 
-    app_name: str = "app-starter"
+    app_name: str = "meridian-hr"
     environment: str = "development"
     debug: bool = False
 
-    database_url: str = "postgresql+asyncpg://app:app@localhost:5432/app"
+    # Runtime connection — a NON-superuser role so Postgres RLS actually applies
+    # (superusers bypass RLS even under FORCE). See ADR-0002.
+    database_url: str = "postgresql+asyncpg://app_rt:app_rt@localhost:5432/app"
+    # Owner/superuser connection for Alembic DDL. Empty ⇒ falls back to database_url.
+    database_migrate_url: str = "postgresql+asyncpg://app:app@localhost:5432/app"
+    # The non-superuser runtime role migrations create + grant. Prod overrides both.
+    db_runtime_role: str = "app_rt"
+    db_runtime_password: str = "app_rt"  # noqa: S105 — dev default, overridden in prod
     redis_url: str = "redis://localhost:6379/0"
 
     # Dev default (≥32 bytes for HS256) — MUST be overridden in prod via env
@@ -24,6 +31,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     refresh_cookie_name: str = "refresh_token"
     refresh_cookie_path: str = "/api/v1/auth"
+    # Self-service register is a dev convenience — turn OFF in production (tenants
+    # provision users). Gates POST /auth/register.
+    registration_enabled: bool = True
 
     # Both spellings of the dev web origin — the browser treats localhost and
     # 127.0.0.1 as DIFFERENT origins, and a mismatch fails login with a CORS 400.
@@ -41,7 +51,7 @@ class Settings(BaseSettings):
     s3_endpoint_url: str = "http://localhost:9000"
     # Host the browser/phone can reach — presigned URLs are signed against this
     s3_public_endpoint_url: str = "http://localhost:9000"
-    s3_bucket: str = "app-starter"
+    s3_bucket: str = "meridian-hr"
     s3_access_key_id: str = "minioadmin"
     s3_secret_access_key: str = "minioadmin"  # noqa: S105 — dev default, overridden in prod
     s3_region: str = "us-east-1"
@@ -97,12 +107,6 @@ class Settings(BaseSettings):
     # ordering. Set false after switching to a multilingual FLASHRANK_MODEL.
     rag_rerank_skip_devanagari: bool = True
     flashrank_model: str = "ms-marco-TinyBERT-L-2-v2"
-    # Public-website crawler (scripts/crawl_website.py) — one-shot, manual refresh
-    web_crawl_seed_url: str = "https://example.com/"
-    web_crawl_max_pages: int = 150
-    web_crawl_max_depth: int = 3
-    web_crawl_delay_seconds: float = 1.0
-    web_crawl_user_agent: str = "AppStarter-Indexer"
     # Relative to apps/api; pre-seed this dir for offline/air-gapped installs
     flashrank_cache_dir: str = "./var/flashrank"
 
@@ -141,6 +145,11 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def effective_migrate_url(self) -> str:
+        """Owner URL for Alembic; falls back to the runtime URL when unset."""
+        return self.database_migrate_url or self.database_url
 
 
 @lru_cache

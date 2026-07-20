@@ -9,8 +9,12 @@ from sqlalchemy.ext.asyncio import (
 
 from app.config import get_settings
 from app.models.base import Base
+from app.tenancy import install_tenant_session_guc
 
 __all__ = ["Base", "create_engine", "create_session_factory"]
+
+# Re-arm the transaction-local tenant GUC on every transaction begin (ADR-0002).
+install_tenant_session_guc()
 
 
 def create_engine() -> AsyncEngine:

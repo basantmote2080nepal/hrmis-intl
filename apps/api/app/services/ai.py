@@ -33,6 +33,7 @@ from app.services.rag.pipeline import RagPipeline
 from app.services.rag.rerank import get_reranker
 from app.services.rag.sql_agent import SqlAgent
 from app.services.rag.vectorstore import RetrievedChunk, get_vector_store
+from app.tenancy import current_tenant_id
 
 # Synthetic citation id for a live text-to-SQL answer (no document to cite).
 _SQL_DOC_NS = uuid.uuid5(uuid.NAMESPACE_URL, "app-starter:database")
@@ -140,6 +141,7 @@ class AiService:
             row_count = len(result.result_rows) if result.result_rows is not None else None
             self._db.add(
                 AiQueryLog(
+                    tenant_id=current_tenant_id(self._db),
                     user_id=user_id,
                     scope=scope,
                     source_id=source_ctx.source_id if source_ctx else None,

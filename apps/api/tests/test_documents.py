@@ -37,7 +37,7 @@ _FILE = ("note.txt", b"Quarterly revenue rose 12 percent.", "text/plain")
 async def test_upload_requires_editor_role(
     client: AsyncClient, registered_user: dict[str, str]
 ) -> None:
-    token = await _login(client, registered_user)  # default role = staff
+    token = await _login(client, registered_user)  # default role = employee
     resp = await client.post(
         "/api/v1/documents",
         headers=_auth(token),
@@ -50,7 +50,7 @@ async def test_upload_requires_editor_role(
 async def test_editor_uploads_lists_and_gets_document(
     client: AsyncClient, registered_user: dict[str, str]
 ) -> None:
-    await _promote(registered_user["email"], UserRole.EDITOR)
+    await _promote(registered_user["email"], UserRole.OPS_MANAGER)
     token = await _login(client, registered_user)
 
     created = await client.post(
@@ -78,7 +78,7 @@ async def test_editor_uploads_lists_and_gets_document(
 async def test_download_link_returns_presigned_url(
     client: AsyncClient, registered_user: dict[str, str]
 ) -> None:
-    await _promote(registered_user["email"], UserRole.EDITOR)
+    await _promote(registered_user["email"], UserRole.OPS_MANAGER)
     token = await _login(client, registered_user)
     created = await client.post(
         "/api/v1/documents", headers=_auth(token), data={"title": "Doc"}, files={"file": _FILE}
@@ -93,7 +93,7 @@ async def test_download_link_returns_presigned_url(
 async def test_update_can_unpublish_and_edit(
     client: AsyncClient, registered_user: dict[str, str]
 ) -> None:
-    await _promote(registered_user["email"], UserRole.ADMIN)
+    await _promote(registered_user["email"], UserRole.SUPER_ADMIN)
     token = await _login(client, registered_user)
     created = await client.post(
         "/api/v1/documents", headers=_auth(token), data={"title": "Draft"}, files={"file": _FILE}
@@ -113,7 +113,7 @@ async def test_update_can_unpublish_and_edit(
 async def test_delete_removes_document(
     client: AsyncClient, registered_user: dict[str, str]
 ) -> None:
-    await _promote(registered_user["email"], UserRole.EDITOR)
+    await _promote(registered_user["email"], UserRole.OPS_MANAGER)
     token = await _login(client, registered_user)
     created = await client.post(
         "/api/v1/documents", headers=_auth(token), data={"title": "Temp"}, files={"file": _FILE}

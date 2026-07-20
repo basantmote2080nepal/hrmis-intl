@@ -28,7 +28,7 @@ async def test_stub_login_jit_provisions_user(client: AsyncClient) -> None:
     body = me.json()
     assert body["email"] == "dev.user@stub.example.com"
     assert body["full_name"] == "Dev User"
-    assert body["role"] == "staff"
+    assert body["role"] == "employee"
     assert body["employee_id"] == "STUB-dev.user"
 
 

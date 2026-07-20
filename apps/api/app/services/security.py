@@ -24,6 +24,9 @@ class TokenClaims(TypedDict):
     jti: str
     type: str
     exp: int
+    # Informational tenant claim (str) or None for platform users. Authorization
+    # re-reads user.tenant_id from the DB each request — see ADR-0002.
+    tid: str | None
 
 
 def hash_password(password: str) -> str:
@@ -34,7 +37,12 @@ def verify_password(password: str, password_hash: str) -> bool:
     return _password_hasher.verify(password, password_hash)
 
 
-def mint_token(token_type: TokenType, user_id: uuid.UUID, session_id: uuid.UUID) -> tuple[str, str]:
+def mint_token(
+    token_type: TokenType,
+    user_id: uuid.UUID,
+    session_id: uuid.UUID,
+    tenant_id: uuid.UUID | None = None,
+) -> tuple[str, str]:
     """Returns (token, jti)."""
     settings = get_settings()
     ttl = (
@@ -49,6 +57,7 @@ def mint_token(token_type: TokenType, user_id: uuid.UUID, session_id: uuid.UUID)
         "jti": jti,
         "type": token_type,
         "exp": int((datetime.now(UTC) + timedelta(seconds=ttl)).timestamp()),
+        "tid": str(tenant_id) if tenant_id is not None else None,
     }
     token = jwt.encode(dict(claims), settings.jwt_secret, algorithm=settings.jwt_algorithm)
     return token, jti
@@ -64,12 +73,14 @@ def decode_token(token: str, expected_type: TokenType) -> TokenClaims:
         raise UnauthorizedError("Invalid token") from exc
     if payload.get("type") != expected_type:
         raise UnauthorizedError("Wrong token type")
+    raw_tid = payload.get("tid")
     return TokenClaims(
         sub=str(payload["sub"]),
         sid=str(payload["sid"]),
         jti=str(payload["jti"]),
         type=str(payload["type"]),
         exp=int(payload["exp"]),
+        tid=str(raw_tid) if raw_tid is not None else None,
     )
 
 

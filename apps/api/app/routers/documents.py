@@ -11,7 +11,7 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, Query, Request, UploadFile, status
 
 from app.config import get_settings
-from app.dependencies import CurrentIdentityDep, DocumentServiceDep, EditorIdentityDep
+from app.dependencies import CurrentIdentityDep, DocumentServiceDep, DocumentsManageDep
 from app.errors import BadRequestError
 from app.pagination import CursorPage
 from app.rate_limit import limiter
@@ -36,7 +36,7 @@ async def documents_list(
 async def documents_create(
     request: Request,
     documents: DocumentServiceDep,
-    _identity: EditorIdentityDep,
+    _identity: DocumentsManageDep,
     file: Annotated[UploadFile, File()],
     title: Annotated[str, Form(min_length=1, max_length=300)],
     description: Annotated[str, Form(max_length=2000)] = "",
@@ -72,7 +72,7 @@ async def documents_update(
     document_id: uuid.UUID,
     payload: DocumentUpdate,
     documents: DocumentServiceDep,
-    _identity: EditorIdentityDep,
+    _identity: DocumentsManageDep,
 ) -> DocumentRead:
     return await documents.update(document_id, payload)
 
@@ -81,7 +81,7 @@ async def documents_update(
 async def documents_delete(
     document_id: uuid.UUID,
     documents: DocumentServiceDep,
-    _identity: EditorIdentityDep,
+    _identity: DocumentsManageDep,
 ) -> None:
     await documents.delete(document_id)
 

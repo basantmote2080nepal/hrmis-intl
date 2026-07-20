@@ -3,10 +3,10 @@ import uuid
 from sqlalchemy import ForeignKey, Index, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, SoftDeleteMixin, TimestampMixin, uuid_pk
+from app.models.base import Base, SoftDeleteMixin, TenantMixin, TimestampMixin, uuid_pk
 
 
-class AiQueryLog(Base, TimestampMixin, SoftDeleteMixin):
+class AiQueryLog(Base, TimestampMixin, SoftDeleteMixin, TenantMixin):
     """One row per Ask-AI question a user asked — powers per-user history + re-run
     (ADR 0007). SQL is stored only for text-to-SQL answers so history can show and
     re-run the exact query. Refused/flagged questions are never logged."""
@@ -15,6 +15,7 @@ class AiQueryLog(Base, TimestampMixin, SoftDeleteMixin):
     __table_args__ = (
         Index(
             "ix_ai_query_logs_user_page",
+            "tenant_id",
             "user_id",
             "created_at",
             "id",

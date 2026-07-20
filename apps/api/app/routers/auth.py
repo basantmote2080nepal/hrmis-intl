@@ -68,9 +68,9 @@ def _extract_refresh_token(request: Request, body: RefreshRequest) -> str:
 async def auth_register(
     request: Request, payload: RegisterRequest, auth: AuthServiceDep
 ) -> UserRead:
-    # Bank staff arrive via the directory (JIT on login) — open self-registration
+    # Tenant staff arrive via the directory (JIT on login) — open self-registration
     # is dev/test-only. Bootstrap admins: scripts/create_admin.py.
-    if get_settings().environment == "production":
+    if not get_settings().registration_enabled:
         raise ForbiddenError("Self-registration is disabled")
     user = await auth.register(payload.email, payload.password)
     return UserRead.model_validate(user)

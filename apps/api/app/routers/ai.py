@@ -5,10 +5,10 @@ Tight rate limits: every call spends free-tier LLM budget.
 
 from fastapi import APIRouter, Request
 
-from app.dependencies import AdminIdentityDep, AiServiceDep, CurrentIdentityDep, DbSession
+from app.dependencies import AiAdminDep, AiServiceDep, CurrentIdentityDep, TenantDbDep
 from app.errors import ForbiddenError
-from app.models.user import UserRole
 from app.pagination import CursorPage
+from app.permissions import Permission, has_permission
 from app.rate_limit import limiter
 from app.schemas.ai import (
     ChatRequest,
@@ -25,8 +25,8 @@ from app.tasks.rag_index import rag_index_sync
 router = APIRouter(prefix="/ai", tags=["ai"])
 
 # The "Ask database" scope exposes connected databases — restricted to staff who
-# already have elevated access. Enforced here, never on the client.
-_DATABASE_ROLES = {UserRole.ADMIN, UserRole.EDITOR}
+# may manage data sources. Enforced here, never on the client.
+_DATABASE_PERMISSION = Permission.DATA_SOURCES_MANAGE
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -34,8 +34,8 @@ _DATABASE_ROLES = {UserRole.ADMIN, UserRole.EDITOR}
 async def ai_chat(
     request: Request, payload: ChatRequest, identity: CurrentIdentityDep, ai: AiServiceDep
 ) -> ChatResponse:
-    if payload.scope == "database" and identity.user.role not in _DATABASE_ROLES:
-        raise ForbiddenError("Database questions are available to editors and admins only")
+    if payload.scope == "database" and not has_permission(identity.user.role, _DATABASE_PERMISSION):
+        raise ForbiddenError("Database questions require the data-sources permission")
     return await ai.chat(
         payload.message,
         scope=payload.scope,
@@ -62,10 +62,10 @@ async def ai_history_clear(identity: CurrentIdentityDep, ai: AiServiceDep) -> No
 
 
 @router.get("/sources", response_model=list[SourceOption])
-async def ai_sources_list(identity: CurrentIdentityDep, db: DbSession) -> list[SourceOption]:
-    """Enabled data sources for the Ask-database picker (editors/admins only)."""
-    if identity.user.role not in _DATABASE_ROLES:
-        raise ForbiddenError("Database questions are available to editors and admins only")
+async def ai_sources_list(identity: CurrentIdentityDep, db: TenantDbDep) -> list[SourceOption]:
+    """Enabled data sources for the Ask-database picker (data-sources permission)."""
+    if not has_permission(identity.user.role, _DATABASE_PERMISSION):
+        raise ForbiddenError("Database questions require the data-sources permission")
     sources = await DataSourceService(db).list_sources(enabled_only=True)
     return [
         SourceOption(id=s.id, name=s.name, dialect=s.dialect, is_default=s.is_default)
@@ -83,7 +83,7 @@ async def ai_summary(
 
 
 @router.post("/reindex", response_model=Message)
-async def ai_reindex(identity: AdminIdentityDep) -> Message:
+async def ai_reindex(identity: AiAdminDep) -> Message:
     # Full rebuild recreates the vector collection and re-embeds the corpus.
     # Runs on the worker; free-tier embedding throttle makes it slow.
     rag_index_sync.delay(full_rebuild=True)

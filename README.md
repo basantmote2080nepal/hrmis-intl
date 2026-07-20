@@ -1,6 +1,7 @@
-# Full-Stack AI-App Starter
+# Meridian HR
 
-A reusable, runnable starter for building AI-powered products. A typed
+An HRMIS SaaS for UAE clients (mainland/MOHRE, free zones, DIFC/ADGM), built on a
+reusable full-stack starter. A typed
 **FastAPI ↔ React ↔ Expo** monorepo with a generated-contracts pipeline, an
 `auth` reference domain, a generic `Document` domain, and an **optional AI
 module** (agentic RAG over your documents + multi-source text-to-SQL with

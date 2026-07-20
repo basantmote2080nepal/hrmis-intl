@@ -1,4 +1,4 @@
-name: app-starter
+name: meridian-hr
 
 services:
   postgres:

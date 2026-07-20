@@ -7,7 +7,7 @@ variable "aws_region" {
 variable "project" {
   description = "Project name used as a resource prefix"
   type        = string
-  default     = "app-starter"
+  default     = "meridian-hr"
 }
 
 variable "vpc_cidr" {

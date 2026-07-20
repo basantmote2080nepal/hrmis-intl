@@ -31,8 +31,8 @@ LOCK_KEY = "rag:index:lock"
 # The kind stored on every document chunk's payload.
 DOCUMENT_KIND = "document"
 
-# Crawled public-website pages (scripts/crawl_website.py) — Qdrant-only, not
-# managed by this SQL-driven indexer, so excluded from its stale-prune.
+# Reserved chunk kind for non-Document corpus sources — not managed by this
+# SQL-driven indexer, so excluded from its stale-prune.
 WEB_KIND = "web"
 
 

@@ -40,6 +40,12 @@ export default defineConfig({
           notifications_list: {
             query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
           },
+          leave_requests_list: {
+            query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
+          },
+          leave_types_list: {
+            query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
+          },
         },
       },
     },

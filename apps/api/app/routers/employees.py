@@ -11,12 +11,14 @@ from app.dependencies import (
     EmployeeServiceDep,
     EmployeesReadDep,
     EmployeesWriteDep,
+    LeaveServiceDep,
 )
 from app.pagination import CursorPage
 from app.permissions import Permission, has_permission
 from app.rate_limit import limiter
 from app.schemas.employee import EmployeeCreate, EmployeeRead, EmployeeUpdate
 from app.schemas.jurisdiction import EmployeeBenefitRead
+from app.schemas.leave import LeaveBalanceRead
 
 router = APIRouter(prefix="/employees", tags=["employees"])
 
@@ -81,3 +83,11 @@ async def employees_benefit(
 ) -> EmployeeBenefitRead:
     """The jurisdiction/nationality-driven end-of-service benefit for the profile."""
     return await employees.get_benefit(employee_id)
+
+
+@router.get("/{employee_id}/leave-balance", response_model=LeaveBalanceRead)
+async def employees_leave_balance(
+    employee_id: uuid.UUID, leave: LeaveServiceDep, _identity: EmployeesReadDep
+) -> LeaveBalanceRead:
+    """Per-type annual leave entitlement / used / remaining for this employee."""
+    return await leave.balance(employee_id)

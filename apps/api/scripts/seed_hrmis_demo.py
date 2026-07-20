@@ -23,15 +23,27 @@ from app.models.tenant import Tenant  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
 from app.schemas.company import CompanyCreate  # noqa: E402
 from app.schemas.employee import EmployeeCreate  # noqa: E402
+from app.schemas.leave import LeaveRequestCreate, LeaveTypeCreate  # noqa: E402
 from app.schemas.legal_entity import LegalEntityCreate  # noqa: E402
 from app.services import security  # noqa: E402
 from app.services.company import CompanyService  # noqa: E402
 from app.services.employee import EmployeeService  # noqa: E402
+from app.services.leave import LeaveService  # noqa: E402
 from app.services.legal_entity import LegalEntityService  # noqa: E402
 from app.tenancy import arm_tenant  # noqa: E402
 
 _PASSWORD = "Demo-Passw0rd!"  # noqa: S105 — demo seed only
 _DEMO_SLUG = "meridian-demo"
+
+# UAE Federal Decree-Law No. 33 of 2021 leave entitlements (days/year, paid).
+_LEAVE_TYPES: list[tuple[str, int, bool]] = [
+    ("Annual Leave", 30, True),
+    ("Sick Leave", 90, True),
+    ("Maternity Leave", 60, True),
+    ("Parental Leave", 5, True),
+    ("Bereavement Leave", 5, True),
+    ("Hajj Leave", 30, False),
+]
 
 _DEMO_USERS: list[tuple[str, str, UserRole]] = [
     ("admin@demo.meridianhr.ae", "Aisha Rahman", UserRole.HR_MANAGER),
@@ -105,7 +117,15 @@ async def seed() -> None:
             session.add(tenant)
             await session.flush()
 
-            for email, full_name, role in _DEMO_USERS:
+            admin_user = User(
+                tenant_id=tenant.id,
+                email=_DEMO_USERS[0][0],
+                password_hash=security.hash_password(_PASSWORD),
+                full_name=_DEMO_USERS[0][1],
+                role=_DEMO_USERS[0][2],
+            )
+            session.add(admin_user)
+            for email, full_name, role in _DEMO_USERS[1:]:
                 session.add(
                     User(
                         tenant_id=tenant.id,
@@ -116,6 +136,7 @@ async def seed() -> None:
                     )
                 )
             await session.commit()
+            await session.refresh(admin_user)
 
             # Everything below is tenant-scoped — arm the RLS GUC once.
             await arm_tenant(session, tenant.id)
@@ -140,14 +161,46 @@ async def seed() -> None:
             )
 
             employee_service = EmployeeService(session)
+            first_employee = None
             for payload in _employees_for(mainland.id, "AT", 20, today):
-                await employee_service.create(payload)
+                created = await employee_service.create(payload)
+                if first_employee is None:
+                    first_employee = created
             for payload in _employees_for(difc.id, "AC", 10, today):
                 await employee_service.create(payload)
 
+            # UAE Labour Law leave types + a couple sample requests.
+            leave_service = LeaveService(session)
+            for name, days, paid in _LEAVE_TYPES:
+                await leave_service.create_type(
+                    LeaveTypeCreate(name=name, days_per_year=days, is_paid=paid)
+                )
+            if first_employee is not None:
+                annual = (await leave_service.list_types(None, 50))[0]
+                annual_id = next(t.id for t in annual if t.name == "Annual Leave")
+                approved = await leave_service.create_request(
+                    LeaveRequestCreate(
+                        employee_id=first_employee.id,
+                        leave_type_id=annual_id,
+                        start_date=today - timedelta(days=20),
+                        end_date=today - timedelta(days=16),
+                        reason="Family visit",
+                    )
+                )
+                await leave_service.approve(approved.id, admin_user.id)
+                await leave_service.create_request(
+                    LeaveRequestCreate(
+                        employee_id=first_employee.id,
+                        leave_type_id=annual_id,
+                        start_date=today + timedelta(days=30),
+                        end_date=today + timedelta(days=34),
+                        reason="Vacation",
+                    )
+                )
+
             print(
                 f"Seeded tenant '{tenant.name}': {len(_DEMO_USERS)} users, 1 company, "
-                "2 legal entities, 30 employees."
+                "2 legal entities, 30 employees, leave types."
             )
             print(f"Login: {_DEMO_USERS[0][0]} / {_PASSWORD}")
     finally:

@@ -23,6 +23,7 @@ class Permission(enum.StrEnum):
     DOCUMENTS_MANAGE = "documents:manage"
     DATA_SOURCES_MANAGE = "data_sources:manage"
     AI_ADMIN = "ai:admin"
+    LEAVE_APPROVE = "leave:approve"
 
 
 _ALL: frozenset[Permission] = frozenset(Permission)
@@ -35,6 +36,7 @@ ROLE_PERMISSIONS: dict[UserRole, frozenset[Permission]] = {
             Permission.EMPLOYEES_READ,
             Permission.EMPLOYEES_WRITE,
             Permission.DOCUMENTS_MANAGE,
+            Permission.LEAVE_APPROVE,
         }
     ),
     UserRole.ACCOUNTS: frozenset({Permission.EMPLOYEES_READ, Permission.COMPENSATION_VIEW}),

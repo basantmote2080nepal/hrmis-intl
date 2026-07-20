@@ -10,6 +10,7 @@ export * from './generated/endpoints/documents/documents';
 export * from './generated/endpoints/employee-documents/employee-documents';
 export * from './generated/endpoints/employees/employees';
 export * from './generated/endpoints/health/health';
+export * from './generated/endpoints/leave/leave';
 export * from './generated/endpoints/legal-entities/legal-entities';
 export * from './generated/endpoints/notifications/notifications';
 export * from './generated/endpoints/users/users';

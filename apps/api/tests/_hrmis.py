@@ -102,3 +102,18 @@ async def create_employee(
     assert resp.status_code == 201, resp.text
     result: dict[str, Any] = resp.json()
     return result
+
+
+async def create_employee_document(
+    client: AsyncClient, auth: dict[str, str], employee_id: str, **overrides: Any
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "employee_id": employee_id,
+        "document_type": "visa",
+        "document_number": "VISA-1",
+    }
+    payload.update(overrides)
+    resp = await client.post("/api/v1/employee-documents", headers=auth, json=payload)
+    assert resp.status_code == 201, resp.text
+    result: dict[str, Any] = resp.json()
+    return result

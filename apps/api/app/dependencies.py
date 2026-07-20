@@ -20,7 +20,9 @@ from app.services.company import CompanyService
 from app.services.dashboard import DashboardService
 from app.services.document import DocumentService
 from app.services.employee import EmployeeService
+from app.services.employee_document import EmployeeDocumentService
 from app.services.legal_entity import LegalEntityService
+from app.services.notification import NotificationService
 from app.tenancy import arm_tenant
 
 _bearer = HTTPBearer(auto_error=False)
@@ -153,6 +155,22 @@ def get_dashboard_service(db: TenantDbDep) -> DashboardService:
 
 
 DashboardServiceDep = Annotated[DashboardService, Depends(get_dashboard_service)]
+
+
+def get_employee_document_service(db: TenantDbDep) -> EmployeeDocumentService:
+    return EmployeeDocumentService(db)
+
+
+EmployeeDocumentServiceDep = Annotated[
+    EmployeeDocumentService, Depends(get_employee_document_service)
+]
+
+
+def get_notification_service(db: TenantDbDep) -> NotificationService:
+    return NotificationService(db)
+
+
+NotificationServiceDep = Annotated[NotificationService, Depends(get_notification_service)]
 
 
 def client_meta(request: Request) -> tuple[str, str]:

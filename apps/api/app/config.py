@@ -142,9 +142,23 @@ class Settings(BaseSettings):
 
     password_reset_max_age_seconds: int = 3600
 
+    # ── Document expiry engine ──
+    # Reminder ladder (days before expiry). The scanner also emits an "expired"
+    # step (rule_step 0). Dispatches are idempotent per (document, step, channel).
+    expiry_reminder_days: str = "90,60,30,15,7,1"
+    # Beat cadence for scan_expiries, in minutes (daily = 1440).
+    expiry_scan_interval_minutes: int = 1440
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def expiry_reminder_ladder(self) -> list[int]:
+        return sorted(
+            {int(d.strip()) for d in self.expiry_reminder_days.split(",") if d.strip()},
+            reverse=True,
+        )
 
     @property
     def effective_migrate_url(self) -> str:

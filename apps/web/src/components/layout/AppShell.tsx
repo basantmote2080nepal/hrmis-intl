@@ -1,3 +1,4 @@
+import { useNotificationsUnreadCount } from '@app/contracts';
 import { Bell, Languages, LogOut, Moon, Sun, Sparkles, User, MonitorSmartphone, FileText, Database } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
@@ -33,6 +34,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const name = user?.full_name || user?.email || '';
   const canManageData = user?.role === 'super_admin';
+  const unread = useNotificationsUnreadCount({ query: { refetchInterval: 60_000 } });
+  const unreadCount = unread.data?.unread ?? 0;
 
   return (
     <div className="min-h-screen bg-bg">
@@ -88,16 +91,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
-            <button
-              type="button"
+            <Link
+              to="/notifications"
               className="relative grid size-8 place-items-center rounded-md border border-border text-muted hover:bg-surface-2 hover:text-fg"
-              aria-label="Notifications"
+              aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
             >
               <Bell className="size-4" />
-              <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-danger text-[10px] font-semibold text-danger-fg">
-                3
-              </span>
-            </button>
+              {unreadCount > 0 ? (
+                <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-danger text-[10px] font-semibold text-danger-fg">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              ) : null}
+            </Link>
 
             <DropdownMenu>
               <DropdownMenuTrigger

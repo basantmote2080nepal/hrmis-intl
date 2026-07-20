@@ -12,6 +12,7 @@ import { EntityProvider } from './features/entities/EntityProvider';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DirectoryPage } from './features/employees/DirectoryPage';
 import { EmployeeProfilePage } from './features/employees/EmployeeProfilePage';
+import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { PayRunWizardPage } from './features/payroll/PayRunWizardPage';
 import { useI18n } from './i18n/I18nProvider';
 import { AiChatPage } from './pages/AiChatPage';
@@ -48,6 +49,7 @@ export function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/people" element={<DirectoryPage />} />
         <Route path="/people/:employeeId" element={<EmployeeProfilePage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/payroll" element={<PayRunWizardPage />} />
         <Route path="/time" element={<ComingSoon title={t('nav_time_leave')} />} />
         <Route path="/compliance" element={<ComingSoon title={t('nav_compliance')} />} />

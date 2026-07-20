@@ -8,7 +8,7 @@ celery_app = Celery(
     "api",
     broker=settings.redis_url,
     backend=settings.redis_url,
-    include=["app.tasks.email", "app.tasks.rag_index"],
+    include=["app.tasks.email", "app.tasks.rag_index", "app.tasks.expiry"],
 )
 
 celery_app.conf.update(
@@ -23,6 +23,11 @@ celery_app.conf.update(
         "rag-index-sync": {
             "task": "rag_index_sync",
             "schedule": settings.ai_index_interval_minutes * 60,
+        },
+        # Daily document-expiry scan: fans out one idempotent sub-task per tenant.
+        "scan-expiries": {
+            "task": "scan_expiries",
+            "schedule": settings.expiry_scan_interval_minutes * 60,
         },
     },
 )

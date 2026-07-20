@@ -34,6 +34,12 @@ export default defineConfig({
           employees_list: {
             query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
           },
+          employee_documents_list: {
+            query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
+          },
+          notifications_list: {
+            query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
+          },
         },
       },
     },

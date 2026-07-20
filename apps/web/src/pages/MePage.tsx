@@ -20,9 +20,14 @@ import { PageHeader } from '../components/ui/page-header';
 import { toast } from '../components/ui/toast';
 
 const ROLE_LABEL: Record<string, string> = {
-  staff: 'Staff',
-  editor: 'Editor',
-  admin: 'Administrator',
+  super_admin: 'Super Admin',
+  hr_manager: 'HR Manager',
+  ops_manager: 'Ops Manager',
+  accounts: 'Accounts',
+  supervisor: 'Supervisor',
+  pro: 'PRO',
+  employee: 'Employee',
+  client_portal: 'Client Portal',
 };
 
 function EditProfileDialog({ fullName }: { fullName: string }) {

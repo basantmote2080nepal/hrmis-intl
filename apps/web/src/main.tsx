@@ -12,6 +12,8 @@ import '@fontsource/inter/700.css';
 import './styles/theme.css';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthProvider';
+import { I18nProvider } from './i18n/I18nProvider';
+import { ThemeProvider } from './theme/ThemeProvider';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,11 +29,15 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </BrowserRouter>
+      <ThemeProvider>
+        <I18nProvider>
+          <BrowserRouter>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </BrowserRouter>
+        </I18nProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

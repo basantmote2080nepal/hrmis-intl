@@ -8,7 +8,7 @@ import { PageHeader } from '../components/ui/page-header';
 
 export function DataSourcesPage() {
   const { user } = useAuth();
-  if (user && user.role !== 'admin') {
+  if (user && user.role !== 'super_admin') {
     return <Navigate to="/" replace />;
   }
   return (

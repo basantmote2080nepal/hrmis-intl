@@ -1,47 +1,60 @@
 @import 'tailwindcss';
 
+/* Enable class-based dark mode (the ThemeProvider toggles `.dark` on <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ── Design tokens (Tailwind v4 CSS-first @theme) ─────────────────────
-   A brand blue/red identity expanded into a semantic palette. These become
-   utilities: bg-surface, text-muted, rounded-lg, shadow-2, text-2xl, …
-   Recolor the app by editing the --color-brand-* values below. */
+   Meridian HR palette in oklch (design_README). Names stay stable so the
+   ui-kit (bg-surface, text-muted, …) is unchanged; dark mode just overrides
+   the underlying custom properties under `.dark`. Full-strength accent/danger/
+   amber/green are theme-invariant; surfaces + soft tints flip. */
 @theme {
-  /* Brand */
-  --color-brand-blue: #1b4f9c;
-  --color-brand-blue-dark: #143c78;
-  --color-brand-blue-deep: #0e2a55;
-  --color-brand-red: #ce1126;
+  /* Semantic surfaces / text (light) */
+  --color-bg: oklch(0.98 0.003 250);
+  --color-surface: oklch(1 0 0);
+  --color-surface-2: oklch(0.96 0.004 250);
+  --color-border: oklch(0.91 0.005 250);
+  --color-fg: oklch(0.22 0.01 250);
+  --color-muted: oklch(0.5 0.01 250);
 
-  /* Semantic surfaces / text */
-  --color-bg: #eef2f8;
-  --color-surface: #ffffff;
-  --color-surface-2: #f7f9fd;
-  --color-border: #d7dfeb;
-  --color-fg: #1c2733;
-  --color-muted: #5b6b7d;
+  /* Accent (brand/primary) */
+  --color-primary: oklch(0.55 0.14 250);
+  --color-primary-hover: oklch(0.48 0.14 250);
+  --color-primary-fg: oklch(1 0 0);
+  --color-accent-soft: oklch(0.94 0.03 250);
 
-  /* Semantic intents */
-  --color-primary: #1b4f9c;
-  --color-primary-hover: #143c78;
-  --color-primary-fg: #ffffff;
-  --color-danger: #ce1126;
-  --color-danger-fg: #ffffff;
-  --color-danger-surface: #fdf1f2;
-  --color-success: #157347;
-  --color-success-surface: #eaf6ee;
-  --color-warning: #b45309;
-  --color-warning-surface: #fef3c7;
-  --color-ring: #1b4f9c;
+  /* Danger / amber / green — full-strength + soft tint (badges) */
+  --color-danger: oklch(0.5 0.18 25);
+  --color-danger-fg: oklch(1 0 0);
+  --color-danger-soft: oklch(0.94 0.06 25);
+  --color-danger-surface: oklch(0.94 0.06 25);
+  --color-amber: oklch(0.55 0.15 75);
+  --color-amber-soft: oklch(0.94 0.07 75);
+  --color-warning: oklch(0.55 0.15 75);
+  --color-warning-surface: oklch(0.94 0.07 75);
+  --color-green: oklch(0.5 0.13 150);
+  --color-green-soft: oklch(0.94 0.06 150);
+  --color-success: oklch(0.5 0.13 150);
+  --color-success-surface: oklch(0.94 0.06 150);
 
-  /* Radius */
+  --color-ring: oklch(0.55 0.14 250);
+
+  /* Legacy brand aliases (kept for the auth screens) → mapped to accent. */
+  --color-brand-blue: oklch(0.55 0.14 250);
+  --color-brand-blue-dark: oklch(0.48 0.14 250);
+  --color-brand-blue-deep: oklch(0.4 0.13 250);
+  --color-brand-red: oklch(0.5 0.18 25);
+
+  /* Radius — cards 12px, buttons ~8px, badges 6px (design) */
   --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 
   /* Elevation */
-  --shadow-1: 0 1px 3px rgba(14, 42, 85, 0.1), 0 1px 2px rgba(14, 42, 85, 0.06);
-  --shadow-2: 0 4px 12px rgba(14, 42, 85, 0.1);
-  --shadow-3: 0 12px 32px rgba(14, 42, 85, 0.16);
+  --shadow-1: 0 1px 3px rgba(20, 30, 48, 0.08), 0 1px 2px rgba(20, 30, 48, 0.05);
+  --shadow-2: 0 4px 12px rgba(20, 30, 48, 0.1);
+  --shadow-3: 0 12px 32px rgba(20, 30, 48, 0.16);
 
   /* Type */
   --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
@@ -52,6 +65,28 @@
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
+}
+
+/* ── Dark theme overrides ─────────────────────────────────────────────
+   Flipping `.dark` on <html> re-themes everything through var() — no
+   per-component edits (design_README: "read from a token object"). */
+@layer base {
+  .dark {
+    --color-bg: oklch(0.19 0.01 250);
+    --color-surface: oklch(0.24 0.012 250);
+    --color-surface-2: oklch(0.28 0.012 250);
+    --color-border: oklch(0.34 0.012 250);
+    --color-fg: oklch(0.95 0.005 250);
+    --color-muted: oklch(0.68 0.01 250);
+
+    --color-accent-soft: oklch(0.32 0.06 250);
+    --color-danger-soft: oklch(0.32 0.08 25);
+    --color-danger-surface: oklch(0.32 0.08 25);
+    --color-amber-soft: oklch(0.34 0.07 75);
+    --color-warning-surface: oklch(0.34 0.07 75);
+    --color-green-soft: oklch(0.32 0.06 150);
+    --color-success-surface: oklch(0.32 0.06 150);
+  }
 }
 
 /* ── Base ─────────────────────────────────────────────────────────── */
@@ -72,7 +107,6 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  /* Reduced motion: disable all animation/transition */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -85,21 +119,17 @@
   }
 }
 
-/* ── Global element + role fallbacks ──────────────────────────────────
-   Sensible typographic defaults for bare elements and a color fallback
-   for plain-text status/alert messages. Kept in @layer components so
-   Tailwind utilities (higher layer) always override where a page opts in. */
+/* ── Global element + role fallbacks ─────────────────────────────────── */
 @layer components {
   a {
-    color: var(--color-brand-blue);
+    color: var(--color-primary);
   }
   a:hover {
-    color: var(--color-brand-red);
+    color: var(--color-primary-hover);
   }
   small {
     color: var(--color-muted);
   }
-
   [role='alert'] {
     color: var(--color-danger);
     font-weight: 600;

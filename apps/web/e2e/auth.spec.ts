@@ -1,6 +1,6 @@
 /**
- * Full walking-skeleton flow: register → login → profile → sessions →
- * revoke another session → logout. Runs against the real API + Postgres.
+ * Walking-skeleton auth flow on the Meridian shell: register → login → profile →
+ * sessions → revoke another session → logout. Runs against the real API + Postgres.
  */
 import { expect, test } from '@playwright/test';
 
@@ -27,14 +27,15 @@ test('register, login, view profile and sessions, revoke, logout', async ({ page
   await page.getByLabel(/email/i).fill(email);
   await page.getByLabel(/password/i).fill(password);
   await page.getByRole('button', { name: /^log in$/i }).click();
+
+  // Signed in: the account menu (top-bar avatar) is available.
+  await page.getByRole('button', { name: /account menu/i }).click();
+  await page.getByRole('menuitem', { name: /profile/i }).click();
   await expect(page.getByTestId('me-email')).toHaveText(email);
 
-  // Home renders the signed-in welcome
-  await page.getByLabel('primary').getByRole('link', { name: /home/i }).click();
-  await expect(page.getByRole('heading', { name: /welcome/i })).toBeVisible();
-
   // Sessions list shows both sessions, current one marked
-  await page.getByRole('link', { name: /sessions/i }).click();
+  await page.getByRole('button', { name: /account menu/i }).click();
+  await page.getByRole('menuitem', { name: /sessions/i }).click();
   await expect(page.getByTestId('session-row')).toHaveCount(2);
   await expect(page.getByText('(this device)')).toBeVisible();
 
@@ -43,7 +44,8 @@ test('register, login, view profile and sessions, revoke, logout', async ({ page
   await expect(page.getByTestId('session-row')).toHaveCount(1);
 
   // Logout returns to the login screen; protected routes bounce
-  await page.getByRole('button', { name: /log out/i }).click();
+  await page.getByRole('button', { name: /account menu/i }).click();
+  await page.getByRole('menuitem', { name: /log out/i }).click();
   await page.goto('/me');
   await expect(page).toHaveURL(/\/login/);
 });

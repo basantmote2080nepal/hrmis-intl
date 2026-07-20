@@ -22,3 +22,5 @@ class UserRead(BaseModel):
     full_name: str
     role: UserRole
     employee_id: str | None
+    # None for platform SuperAdmins that belong to no tenant.
+    tenant_id: uuid.UUID | None

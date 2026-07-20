@@ -113,7 +113,11 @@ async function openDownload(documentId: string) {
 export function DocumentsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const canManage = user?.role === 'admin' || user?.role === 'editor';
+  const canManage =
+    user?.role === 'super_admin' ||
+    user?.role === 'hr_manager' ||
+    user?.role === 'ops_manager' ||
+    user?.role === 'pro';
   const queryKey = getDocumentsListInfiniteQueryKey();
 
   const documents = useDocumentsListInfinite(

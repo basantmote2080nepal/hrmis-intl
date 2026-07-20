@@ -14,4 +14,5 @@ export interface UserRead {
   id: string;
   is_active: boolean;
   role: UserRole;
+  tenant_id: string | null;
 }

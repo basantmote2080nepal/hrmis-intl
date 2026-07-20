@@ -36,7 +36,7 @@ async def test_create_requires_admin(client: AsyncClient, registered_user: dict[
 
 
 async def test_admin_crud_cycle(client: AsyncClient, registered_user: dict[str, str]) -> None:
-    await _promote(registered_user["email"], UserRole.ADMIN)
+    await _promote(registered_user["email"], UserRole.SUPER_ADMIN)
     token = await _login(client, registered_user)
 
     created = await client.post("/api/v1/admin/data-sources", headers=_auth(token), json=_SOURCE)
@@ -67,7 +67,7 @@ async def test_admin_crud_cycle(client: AsyncClient, registered_user: dict[str, 
 async def test_sources_picker_lists_enabled(
     client: AsyncClient, registered_user: dict[str, str]
 ) -> None:
-    await _promote(registered_user["email"], UserRole.ADMIN)
+    await _promote(registered_user["email"], UserRole.SUPER_ADMIN)
     token = await _login(client, registered_user)
     await client.post("/api/v1/admin/data-sources", headers=_auth(token), json=_SOURCE)
 

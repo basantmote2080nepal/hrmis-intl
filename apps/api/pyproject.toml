@@ -95,7 +95,6 @@ omit = [
     "app/services/rag/llm.py",
     "app/services/rag/vectorstore.py",
     "app/services/rag/pipeline.py",
-    "app/services/rag/webcrawl.py",
     "app/services/rag/indexer.py",
     "app/services/rag/sql_agent.py",
 ]

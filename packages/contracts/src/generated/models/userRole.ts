@@ -6,13 +6,21 @@
  */
 
 /**
- * Local roles — never derived from the directory; assigned in-app.
+ * Local per-tenant roles — never derived from the directory; assigned in-app.
+ *
+ * Values ≤20 chars (the stored Enum length). Permissions map in
+ * `app/permissions.py`. See ADR-0002.
  */
 export type UserRole = typeof UserRole[keyof typeof UserRole];
 
 
 export const UserRole = {
-  admin: 'admin',
-  editor: 'editor',
-  staff: 'staff',
+  super_admin: 'super_admin',
+  hr_manager: 'hr_manager',
+  ops_manager: 'ops_manager',
+  accounts: 'accounts',
+  supervisor: 'supervisor',
+  pro: 'pro',
+  employee: 'employee',
+  client_portal: 'client_portal',
 } as const;

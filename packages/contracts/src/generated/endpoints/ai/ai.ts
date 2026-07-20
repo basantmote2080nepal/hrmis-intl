@@ -341,7 +341,7 @@ export const useAiReindex = <TError = ErrorType<unknown>,
       return useMutation(getAiReindexMutationOptions(options), queryClient);
     }
     /**
- * Enabled data sources for the Ask-database picker (editors/admins only).
+ * Enabled data sources for the Ask-database picker (data-sources permission).
  * @summary Ai Sources List
  */
 export const aiSourcesList = (

@@ -25,6 +25,15 @@ export default defineConfig({
           documents_list: {
             query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
           },
+          companies_list: {
+            query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
+          },
+          legal_entities_list: {
+            query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
+          },
+          employees_list: {
+            query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
+          },
         },
       },
     },

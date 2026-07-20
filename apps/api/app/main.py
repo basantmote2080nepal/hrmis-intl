@@ -17,7 +17,17 @@ from app.errors import install_error_handlers
 from app.logging import configure_logging, get_logger
 from app.middleware import install_middleware
 from app.rate_limit import limiter
-from app.routers import admin_data_sources, ai, auth, documents, health, users
+from app.routers import (
+    admin_data_sources,
+    ai,
+    auth,
+    companies,
+    documents,
+    employees,
+    health,
+    legal_entities,
+    users,
+)
 
 logger = get_logger(__name__)
 
@@ -70,6 +80,9 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(documents.router, prefix="/api/v1")
+    app.include_router(companies.router, prefix="/api/v1")
+    app.include_router(legal_entities.router, prefix="/api/v1")
+    app.include_router(employees.router, prefix="/api/v1")
     app.include_router(ai.router, prefix="/api/v1")
     app.include_router(admin_data_sources.router, prefix="/api/v1")
     return app

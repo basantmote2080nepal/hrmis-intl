@@ -23,6 +23,7 @@ from app.logging import get_logger
 from app.models.data_source import DataSource
 from app.repositories.data_source import DataSourceRepository
 from app.services.crypto import decrypt_secret, encrypt_secret
+from app.tenancy import current_tenant_id
 
 logger = get_logger(__name__)
 
@@ -143,7 +144,9 @@ class DataSourceService:
 
     async def create(self, actor_id: uuid.UUID, *, password: str, **fields: Any) -> DataSource:
         encrypted = encrypt_secret(password) if password else ""
-        source = DataSource(password_encrypted=encrypted, **fields)
+        source = DataSource(
+            tenant_id=current_tenant_id(self._db), password_encrypted=encrypted, **fields
+        )
         if source.is_default:
             await self._clear_other_defaults()
         self._repo.add(source)

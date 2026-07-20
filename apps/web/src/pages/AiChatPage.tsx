@@ -552,7 +552,7 @@ function ChatPanel({ scope }: { scope: Scope }) {
 
 export function AiChatPage() {
   const { user } = useAuth();
-  const canAskDatabase = user?.role === 'admin' || user?.role === 'editor';
+  const canAskDatabase = user?.role === 'super_admin';
 
   return (
     <section aria-label="ai assistant" className="mx-auto flex h-full max-w-3xl flex-col">

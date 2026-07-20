@@ -17,7 +17,8 @@ export const UsersMeResponse = zod.object({
   "full_name": zod.string(),
   "id": zod.string().uuid(),
   "is_active": zod.boolean(),
-  "role": zod.enum(['admin', 'editor', 'staff']).describe('Local roles — never derived from the directory; assigned in-app.')
+  "role": zod.enum(['super_admin', 'hr_manager', 'ops_manager', 'accounts', 'supervisor', 'pro', 'employee', 'client_portal']).describe('Local per-tenant roles — never derived from the directory; assigned in-app.\n\nValues ≤20 chars (the stored Enum length). Permissions map in\n`app\/permissions.py`. See ADR-0002.'),
+  "tenant_id": zod.union([zod.string().uuid(),zod.null()])
 })
 
 /**
@@ -38,6 +39,7 @@ export const UsersUpdateMeResponse = zod.object({
   "full_name": zod.string(),
   "id": zod.string().uuid(),
   "is_active": zod.boolean(),
-  "role": zod.enum(['admin', 'editor', 'staff']).describe('Local roles — never derived from the directory; assigned in-app.')
+  "role": zod.enum(['super_admin', 'hr_manager', 'ops_manager', 'accounts', 'supervisor', 'pro', 'employee', 'client_portal']).describe('Local per-tenant roles — never derived from the directory; assigned in-app.\n\nValues ≤20 chars (the stored Enum length). Permissions map in\n`app\/permissions.py`. See ADR-0002.'),
+  "tenant_id": zod.union([zod.string().uuid(),zod.null()])
 })
 

@@ -14,7 +14,9 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+# Migrations run as the OWNER/superuser role (DDL, role creation, RLS), not the
+# non-superuser runtime role. See ADR-0002.
+config.set_main_option("sqlalchemy.url", get_settings().effective_migrate_url)
 
 target_metadata = Base.metadata
 

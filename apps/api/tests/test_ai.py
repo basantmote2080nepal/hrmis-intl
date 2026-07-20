@@ -51,7 +51,7 @@ async def test_sources_requires_editor(
     token = await _login(client, registered_user)  # staff
     assert (await client.get("/api/v1/ai/sources", headers=_auth(token))).status_code == 403
 
-    await _promote(registered_user["email"], UserRole.EDITOR)
+    await _promote(registered_user["email"], UserRole.SUPER_ADMIN)
     editor_token = await _login(client, registered_user)
     ok = await client.get("/api/v1/ai/sources", headers=_auth(editor_token))
     assert ok.status_code == 200

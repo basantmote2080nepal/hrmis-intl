@@ -32,13 +32,13 @@ async def create_admin(email: str, password: str) -> str:
                         email=email.lower(),
                         password_hash=security.hash_password(password),
                         full_name="Administrator",
-                        role=UserRole.ADMIN,
+                        role=UserRole.SUPER_ADMIN,
                     )
                 )
                 action = "created"
             else:
                 user.password_hash = security.hash_password(password)
-                user.role = UserRole.ADMIN
+                user.role = UserRole.SUPER_ADMIN
                 user.is_active = True
                 action = "updated"
             await session.commit()

@@ -220,6 +220,100 @@
         "title": "ColumnInfo",
         "type": "object"
       },
+      "CompanyCreate": {
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CompanyCreate",
+        "type": "object"
+      },
+      "CompanyRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at"
+        ],
+        "title": "CompanyRead",
+        "type": "object"
+      },
+      "CompanyUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "CompanyUpdate",
+        "type": "object"
+      },
+      "ContractType": {
+        "enum": [
+          "limited",
+          "unlimited"
+        ],
+        "title": "ContractType",
+        "type": "string"
+      },
+      "CursorPage_CompanyRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CursorPage[CompanyRead]",
+        "type": "object"
+      },
       "CursorPage_DocumentRead_": {
         "properties": {
           "items": {
@@ -245,6 +339,60 @@
           "items"
         ],
         "title": "CursorPage[DocumentRead]",
+        "type": "object"
+      },
+      "CursorPage_EmployeeRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EmployeeRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CursorPage[EmployeeRead]",
+        "type": "object"
+      },
+      "CursorPage_LegalEntityRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LegalEntityRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CursorPage[LegalEntityRead]",
         "type": "object"
       },
       "CursorPage_QueryLogRead_": {
@@ -299,6 +447,91 @@
           "items"
         ],
         "title": "CursorPage[SessionRead]",
+        "type": "object"
+      },
+      "DashboardRead": {
+        "description": "Everything the dashboard renders, derived per jurisdiction from ONE resolver.\n\nThe frontend renders exactly what this payload says (metric-4 label/value,\nbadge, EOS panel rows) \u2014 no jurisdiction branches in components.",
+        "properties": {
+          "entity_name": {
+            "title": "Entity Name",
+            "type": "string"
+          },
+          "eos_rows": {
+            "items": {
+              "$ref": "#/components/schemas/LabelValueRead"
+            },
+            "title": "Eos Rows",
+            "type": "array"
+          },
+          "expiring_count": {
+            "title": "Expiring Count",
+            "type": "integer"
+          },
+          "expiring_documents": {
+            "items": {
+              "$ref": "#/components/schemas/ExpiringDocumentRead"
+            },
+            "title": "Expiring Documents",
+            "type": "array"
+          },
+          "fourth_metric": {
+            "title": "Fourth Metric",
+            "type": "string"
+          },
+          "fourth_metric_label": {
+            "title": "Fourth Metric Label",
+            "type": "string"
+          },
+          "fourth_metric_progress": {
+            "title": "Fourth Metric Progress",
+            "type": "integer"
+          },
+          "fourth_metric_sublabel": {
+            "title": "Fourth Metric Sublabel",
+            "type": "string"
+          },
+          "fourth_metric_value": {
+            "title": "Fourth Metric Value",
+            "type": "string"
+          },
+          "headcount": {
+            "title": "Headcount",
+            "type": "integer"
+          },
+          "jurisdiction": {
+            "$ref": "#/components/schemas/Jurisdiction"
+          },
+          "legal_entity_id": {
+            "format": "uuid",
+            "title": "Legal Entity Id",
+            "type": "string"
+          },
+          "payrun_badge": {
+            "title": "Payrun Badge",
+            "type": "string"
+          },
+          "payrun_gross_fils": {
+            "title": "Payrun Gross Fils",
+            "type": "string"
+          }
+        },
+        "required": [
+          "legal_entity_id",
+          "entity_name",
+          "jurisdiction",
+          "headcount",
+          "payrun_gross_fils",
+          "payrun_badge",
+          "expiring_count",
+          "fourth_metric",
+          "fourth_metric_label",
+          "fourth_metric_value",
+          "fourth_metric_sublabel",
+          "fourth_metric_progress",
+          "expiring_documents",
+          "eos_rows"
+        ],
+        "title": "DashboardRead",
         "type": "object"
       },
       "DataSourceCreate": {
@@ -793,6 +1026,609 @@
         "title": "DownloadLink",
         "type": "object"
       },
+      "EmployeeBenefitRead": {
+        "properties": {
+          "employee_rate": {
+            "title": "Employee Rate",
+            "type": "string"
+          },
+          "employer_rate": {
+            "title": "Employer Rate",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "employee_rate",
+          "employer_rate"
+        ],
+        "title": "EmployeeBenefitRead",
+        "type": "object"
+      },
+      "EmployeeCreate": {
+        "properties": {
+          "allowances_fils": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Allowances Fils"
+          },
+          "basic_salary_fils": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              }
+            ],
+            "title": "Basic Salary Fils"
+          },
+          "contract_type": {
+            "$ref": "#/components/schemas/ContractType",
+            "default": "unlimited"
+          },
+          "date_joined": {
+            "format": "date",
+            "title": "Date Joined",
+            "type": "string"
+          },
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
+          "department": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Department",
+            "type": "string"
+          },
+          "designation": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Designation",
+            "type": "string"
+          },
+          "email": {
+            "default": "",
+            "maxLength": 320,
+            "title": "Email",
+            "type": "string"
+          },
+          "emirates_id_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emirates Id Expiry Date"
+          },
+          "employee_no": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Employee No",
+            "type": "string"
+          },
+          "first_name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "First Name",
+            "type": "string"
+          },
+          "labour_card_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labour Card Expiry Date"
+          },
+          "last_name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Last Name",
+            "type": "string"
+          },
+          "legal_entity_id": {
+            "format": "uuid",
+            "title": "Legal Entity Id",
+            "type": "string"
+          },
+          "manager_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Id"
+          },
+          "nationality": {
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Nationality",
+            "type": "string"
+          },
+          "passport_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passport Expiry Date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EmployeeStatus",
+            "default": "active"
+          },
+          "visa_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visa Expiry Date"
+          }
+        },
+        "required": [
+          "legal_entity_id",
+          "employee_no",
+          "first_name",
+          "last_name",
+          "nationality",
+          "date_joined",
+          "basic_salary_fils"
+        ],
+        "title": "EmployeeCreate",
+        "type": "object"
+      },
+      "EmployeeRead": {
+        "description": "Directory/profile view. Compensation fields are None unless the caller holds\nCOMPENSATION_VIEW \u2014 redaction is decided in the service, never the frontend\n(ADR-0002). Money is fils, surfaced as strings (the money rule).",
+        "properties": {
+          "allowances_fils": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowances Fils"
+          },
+          "basic_salary_fils": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basic Salary Fils"
+          },
+          "contract_type": {
+            "$ref": "#/components/schemas/ContractType"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "date_joined": {
+            "format": "date",
+            "title": "Date Joined",
+            "type": "string"
+          },
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "designation": {
+            "title": "Designation",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "emirates_id_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emirates Id Expiry Date"
+          },
+          "employee_no": {
+            "title": "Employee No",
+            "type": "string"
+          },
+          "first_name": {
+            "title": "First Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "labour_card_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labour Card Expiry Date"
+          },
+          "last_name": {
+            "title": "Last Name",
+            "type": "string"
+          },
+          "legal_entity_id": {
+            "format": "uuid",
+            "title": "Legal Entity Id",
+            "type": "string"
+          },
+          "manager_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Id"
+          },
+          "nationality": {
+            "title": "Nationality",
+            "type": "string"
+          },
+          "passport_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passport Expiry Date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EmployeeStatus"
+          },
+          "visa_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visa Expiry Date"
+          }
+        },
+        "required": [
+          "id",
+          "legal_entity_id",
+          "employee_no",
+          "first_name",
+          "last_name",
+          "email",
+          "nationality",
+          "designation",
+          "department",
+          "manager_id",
+          "contract_type",
+          "date_joined",
+          "date_of_birth",
+          "status",
+          "visa_expiry_date",
+          "emirates_id_expiry_date",
+          "labour_card_expiry_date",
+          "passport_expiry_date",
+          "created_at",
+          "basic_salary_fils",
+          "allowances_fils"
+        ],
+        "title": "EmployeeRead",
+        "type": "object"
+      },
+      "EmployeeStatus": {
+        "enum": [
+          "active",
+          "inactive"
+        ],
+        "title": "EmployeeStatus",
+        "type": "string"
+      },
+      "EmployeeUpdate": {
+        "properties": {
+          "allowances_fils": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowances Fils"
+          },
+          "basic_salary_fils": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basic Salary Fils"
+          },
+          "contract_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "department": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "designation": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Designation"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "emirates_id_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emirates Id Expiry Date"
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "labour_card_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labour Card Expiry Date"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "manager_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Id"
+          },
+          "passport_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passport Expiry Date"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visa_expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visa Expiry Date"
+          }
+        },
+        "title": "EmployeeUpdate",
+        "type": "object"
+      },
+      "ExpiringDocumentRead": {
+        "properties": {
+          "days_remaining": {
+            "title": "Days Remaining",
+            "type": "integer"
+          },
+          "document_type": {
+            "title": "Document Type",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "employee_name": {
+            "title": "Employee Name",
+            "type": "string"
+          },
+          "expiry_date": {
+            "format": "date",
+            "title": "Expiry Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "employee_id",
+          "employee_name",
+          "document_type",
+          "expiry_date",
+          "days_remaining"
+        ],
+        "title": "ExpiringDocumentRead",
+        "type": "object"
+      },
       "ForgotPasswordRequest": {
         "properties": {
           "email": {
@@ -841,6 +1677,185 @@
           "redis"
         ],
         "title": "HealthStatus",
+        "type": "object"
+      },
+      "Jurisdiction": {
+        "description": "The regulatory regime a legal entity operates under \u2014 drives every\njurisdiction-conditional rule (pay channel, end-of-service scheme, metrics).",
+        "enum": [
+          "mainland_mohre",
+          "difc",
+          "adgm",
+          "freezone"
+        ],
+        "title": "Jurisdiction",
+        "type": "string"
+      },
+      "JurisdictionPolicyRead": {
+        "description": "The applicable-policies payload every jurisdiction-conditional screen reads\nfrom (design_README \u00a7\"applicable policies\") \u2014 no per-component branching.",
+        "properties": {
+          "eos_scheme": {
+            "title": "Eos Scheme",
+            "type": "string"
+          },
+          "fourth_metric": {
+            "title": "Fourth Metric",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "$ref": "#/components/schemas/Jurisdiction"
+          },
+          "pay_channel": {
+            "title": "Pay Channel",
+            "type": "string"
+          },
+          "payrun_badge": {
+            "title": "Payrun Badge",
+            "type": "string"
+          },
+          "wizard_generate_label": {
+            "title": "Wizard Generate Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jurisdiction",
+          "pay_channel",
+          "payrun_badge",
+          "fourth_metric",
+          "eos_scheme",
+          "wizard_generate_label"
+        ],
+        "title": "JurisdictionPolicyRead",
+        "type": "object"
+      },
+      "LabelValueRead": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "LabelValueRead",
+        "type": "object"
+      },
+      "LegalEntityCreate": {
+        "properties": {
+          "company_id": {
+            "format": "uuid",
+            "title": "Company Id",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "$ref": "#/components/schemas/Jurisdiction"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "trade_license_no": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Trade License No",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_id",
+          "name",
+          "jurisdiction"
+        ],
+        "title": "LegalEntityCreate",
+        "type": "object"
+      },
+      "LegalEntityRead": {
+        "properties": {
+          "company_id": {
+            "format": "uuid",
+            "title": "Company Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "$ref": "#/components/schemas/Jurisdiction"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "trade_license_no": {
+            "title": "Trade License No",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "name",
+          "jurisdiction",
+          "trade_license_no",
+          "created_at"
+        ],
+        "title": "LegalEntityRead",
+        "type": "object"
+      },
+      "LegalEntityUpdate": {
+        "properties": {
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Jurisdiction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "trade_license_no": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade License No"
+          }
+        },
+        "title": "LegalEntityUpdate",
         "type": "object"
       },
       "LoginRequest": {
@@ -1251,6 +2266,18 @@
           },
           "role": {
             "$ref": "#/components/schemas/UserRole"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
           }
         },
         "required": [
@@ -1260,17 +2287,23 @@
           "created_at",
           "full_name",
           "role",
-          "employee_id"
+          "employee_id",
+          "tenant_id"
         ],
         "title": "UserRead",
         "type": "object"
       },
       "UserRole": {
-        "description": "Local roles \u2014 never derived from the directory; assigned in-app.",
+        "description": "Local per-tenant roles \u2014 never derived from the directory; assigned in-app.\n\nValues \u226420 chars (the stored Enum length). Permissions map in\n`app/permissions.py`. See ADR-0002.",
         "enum": [
-          "admin",
-          "editor",
-          "staff"
+          "super_admin",
+          "hr_manager",
+          "ops_manager",
+          "accounts",
+          "supervisor",
+          "pro",
+          "employee",
+          "client_portal"
         ],
         "title": "UserRole",
         "type": "string"
@@ -1772,7 +2805,7 @@
     },
     "/api/v1/ai/sources": {
       "get": {
-        "description": "Enabled data sources for the Ask-database picker (editors/admins only).",
+        "description": "Enabled data sources for the Ask-database picker (data-sources permission).",
         "operationId": "ai_sources_list",
         "responses": {
           "200": {
@@ -2193,6 +3226,259 @@
         ]
       }
     },
+    "/api/v1/companies": {
+      "get": {
+        "operationId": "companies_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPage_CompanyRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Companies List",
+        "tags": [
+          "companies"
+        ]
+      },
+      "post": {
+        "operationId": "companies_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Companies Create",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/v1/companies/{company_id}": {
+      "delete": {
+        "operationId": "companies_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Companies Delete",
+        "tags": [
+          "companies"
+        ]
+      },
+      "get": {
+        "operationId": "companies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Companies Get",
+        "tags": [
+          "companies"
+        ]
+      },
+      "patch": {
+        "operationId": "companies_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Companies Update",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
     "/api/v1/documents": {
       "get": {
         "operationId": "documents_list",
@@ -2501,6 +3787,675 @@
         "summary": "Documents Download Link",
         "tags": [
           "documents"
+        ]
+      }
+    },
+    "/api/v1/employees": {
+      "get": {
+        "operationId": "employees_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "legal_entity_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Legal Entity Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPage_EmployeeRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Employees List",
+        "tags": [
+          "employees"
+        ]
+      },
+      "post": {
+        "operationId": "employees_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Employees Create",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/v1/employees/{employee_id}": {
+      "delete": {
+        "operationId": "employees_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employee_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Employee Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Employees Delete",
+        "tags": [
+          "employees"
+        ]
+      },
+      "get": {
+        "operationId": "employees_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employee_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Employee Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Employees Get",
+        "tags": [
+          "employees"
+        ]
+      },
+      "patch": {
+        "operationId": "employees_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employee_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Employee Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Employees Update",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/v1/employees/{employee_id}/benefit": {
+      "get": {
+        "description": "The jurisdiction/nationality-driven end-of-service benefit for the profile.",
+        "operationId": "employees_benefit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employee_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Employee Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeBenefitRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Employees Benefit",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/v1/legal-entities": {
+      "get": {
+        "operationId": "legal_entities_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPage_LegalEntityRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legal Entities List",
+        "tags": [
+          "legal-entities"
+        ]
+      },
+      "post": {
+        "operationId": "legal_entities_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegalEntityCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalEntityRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legal Entities Create",
+        "tags": [
+          "legal-entities"
+        ]
+      }
+    },
+    "/api/v1/legal-entities/{entity_id}": {
+      "delete": {
+        "operationId": "legal_entities_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legal Entities Delete",
+        "tags": [
+          "legal-entities"
+        ]
+      },
+      "get": {
+        "operationId": "legal_entities_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalEntityRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legal Entities Get",
+        "tags": [
+          "legal-entities"
+        ]
+      },
+      "patch": {
+        "operationId": "legal_entities_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegalEntityUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalEntityRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legal Entities Update",
+        "tags": [
+          "legal-entities"
+        ]
+      }
+    },
+    "/api/v1/legal-entities/{entity_id}/dashboard": {
+      "get": {
+        "operationId": "legal_entities_dashboard",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legal Entities Dashboard",
+        "tags": [
+          "legal-entities"
+        ]
+      }
+    },
+    "/api/v1/legal-entities/{entity_id}/policies": {
+      "get": {
+        "description": "The applicable-policies payload the jurisdiction-conditional UI reads from.",
+        "operationId": "legal_entities_policies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JurisdictionPolicyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legal Entities Policies",
+        "tags": [
+          "legal-entities"
         ]
       }
     },

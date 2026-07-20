@@ -79,7 +79,7 @@ export const AiReindexResponse = zod.object({
 })
 
 /**
- * Enabled data sources for the Ask-database picker (editors/admins only).
+ * Enabled data sources for the Ask-database picker (data-sources permission).
  * @summary Ai Sources List
  */
 export const AiSourcesListResponseItem = zod.object({

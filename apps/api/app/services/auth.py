@@ -114,7 +114,7 @@ class AuthService:
         settings = get_settings()
         expires_at = datetime.now(UTC) + timedelta(seconds=settings.refresh_token_ttl_seconds)
         session_id = uuid.uuid4()
-        refresh, refresh_jti = security.mint_token("refresh", user.id, session_id)
+        refresh, refresh_jti = security.mint_token("refresh", user.id, session_id, user.tenant_id)
         row = RefreshSession(
             id=session_id,
             user_id=user.id,
@@ -128,7 +128,7 @@ class AuthService:
         await self._redis.set(
             _jti_key(session_id), refresh_jti, ex=settings.refresh_token_ttl_seconds
         )
-        access, _ = security.mint_token("access", user.id, session_id)
+        access, _ = security.mint_token("access", user.id, session_id, user.tenant_id)
         return access, refresh
 
     # ── Rotation with reuse detection ────────────────────────────
@@ -155,11 +155,13 @@ class AuthService:
             raise UnauthorizedError("Token reuse detected — session revoked")
 
         settings = get_settings()
-        new_refresh, new_jti = security.mint_token("refresh", uuid.UUID(claims["sub"]), session_id)
+        tenant_id = uuid.UUID(claims["tid"]) if claims["tid"] is not None else None
+        user_id = uuid.UUID(claims["sub"])
+        new_refresh, new_jti = security.mint_token("refresh", user_id, session_id, tenant_id)
         await self._sessions.rotate(session_id, new_jti)
         await self._db.commit()
         await self._redis.set(_jti_key(session_id), new_jti, ex=settings.refresh_token_ttl_seconds)
-        access, _ = security.mint_token("access", uuid.UUID(claims["sub"]), session_id)
+        access, _ = security.mint_token("access", user_id, session_id, tenant_id)
         return access, new_refresh
 
     # ── Logout / revocation ──────────────────────────────────────

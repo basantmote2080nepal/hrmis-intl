@@ -1,18 +1,27 @@
 import enum
 import uuid
 
-from sqlalchemy import Enum, Index, String, text
+from sqlalchemy import Enum, ForeignKey, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, SoftDeleteMixin, TimestampMixin, uuid_pk
 
 
 class UserRole(enum.StrEnum):
-    """Local roles — never derived from the directory; assigned in-app."""
+    """Local per-tenant roles — never derived from the directory; assigned in-app.
 
-    ADMIN = "admin"
-    EDITOR = "editor"
-    STAFF = "staff"
+    Values ≤20 chars (the stored Enum length). Permissions map in
+    `app/permissions.py`. See ADR-0002.
+    """
+
+    SUPER_ADMIN = "super_admin"
+    HR_MANAGER = "hr_manager"
+    OPS_MANAGER = "ops_manager"
+    ACCOUNTS = "accounts"
+    SUPERVISOR = "supervisor"
+    PRO = "pro"
+    EMPLOYEE = "employee"
+    CLIENT_PORTAL = "client_portal"
 
 
 class User(Base, TimestampMixin, SoftDeleteMixin):
@@ -28,6 +37,11 @@ class User(Base, TimestampMixin, SoftDeleteMixin):
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
+    # NULL = a platform SuperAdmin belonging to no tenant. `users` is deliberately
+    # NOT RLS-enforced (login resolves a user before a tenant is known) — see ADR-0002.
+    tenant_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("tenants.id", ondelete="RESTRICT"), index=True, default=None
+    )
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     # NULL for directory-provisioned users — only bootstrap admins hold a local password.
     password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
@@ -43,5 +57,5 @@ class User(Base, TimestampMixin, SoftDeleteMixin):
             length=20,
             values_callable=lambda e: [m.value for m in e],
         ),
-        default=UserRole.STAFF,
+        default=UserRole.EMPLOYEE,
     )
